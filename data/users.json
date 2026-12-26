@@ -1,0 +1,27 @@
+{
+  "valid_user": {
+    "email": "customer@practicesoftwaretesting.com",
+    "password_env": "TEST_USER_PASSWORD",
+    "fallback_password": "welcome01"
+  },
+  "invalid_cases": [
+    {
+      "id": "wrong_password",
+      "email": "customer@practicesoftwaretesting.com",
+      "password": "wrong_password_123",
+      "expected_error": "Invalid email or password"
+    },
+    {
+      "id": "unknown_email",
+      "email": "notfound@example.com",
+      "password": "welcome01",
+      "expected_error": "Invalid email or password"
+    },
+    {
+      "id": "empty_credentials",
+      "email": "",
+      "password": "",
+      "expected_error": "Email is required"
+    }
+  ]
+}
