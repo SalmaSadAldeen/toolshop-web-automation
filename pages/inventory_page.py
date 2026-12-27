@@ -12,7 +12,12 @@ class InventoryPage(BasePage):
     CART_COUNT = (By.CSS_SELECTOR, "[data-test='cart-quantity']")
 
     def get_product_names(self) -> list[str]:
-        self.wait.until(EC.presence_of_all_elements_located(self.PRODUCT_CARDS))
+        self.wait.until(EC.visibility_of_all_elements_located(self.PRODUCT_CARDS))
+        self.wait.until(
+            lambda d: any(
+                el.text.strip() for el in d.find_elements(*self.PRODUCT_CARDS)
+            )
+        )
         elements = self.driver.find_elements(*self.PRODUCT_CARDS)
         return [el.text.strip() for el in elements if el.text.strip()]
 
@@ -26,5 +31,5 @@ class InventoryPage(BasePage):
         return self.get_text(self.CART_COUNT).strip()
 
     def open_first_product(self) -> None:
-        elements = self.wait.until(EC.presence_of_all_elements_located(self.PRODUCT_CARDS))
-        elements[0].click()
+        element = self.wait.until(EC.element_to_be_clickable(self.PRODUCT_CARDS))
+        element.click()
