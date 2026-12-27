@@ -1,0 +1,10 @@
+{
+  "search_queries": ["Pliers", "Hammer", "Saw"],
+  "shipping": {
+    "street": "Al-Jalaa St 12",
+    "city": "Damascus",
+    "state": "Damascus",
+    "country": "Syria",
+    "postal_code": "00963"
+  }
+}
