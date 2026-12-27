@@ -22,3 +22,9 @@ class InventoryPage(BasePage):
         if not self.is_visible(self.CART_COUNT, timeout=3):
             return "0"
         return self.get_text(self.CART_COUNT).strip()
+
+        PRODUCT_CARDS = (By.CSS_SELECTOR, "[data-test='product-name'], .card-title")
+
+    def open_first_product(self) -> None:
+        elements = self.wait.until(lambda d: d.find_elements(*self.PRODUCT_CARDS))
+        elements[0].click()
