@@ -29,11 +29,56 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Start local test fixture server (if using local mock pages)
+      - name: Start local test fixture server
         run: |
-          mkdir -p tests/ci_site
-          printf '<html><body><h1 data-test="page-title">Toolshop</h1></body></html>' > tests/ci_site/index.html
-          python -m http.server 8080 --directory tests/ci_site >/tmp/http.log 2>&1 &
+          mkdir -p tests/ci_site/auth
+          cat <<'EOF' > tests/ci_site/index.html
+          <html><body>
+            <div data-test="product-card">
+              <a data-test="product-name" href="/products/1">Thor Hammer</a>
+              <span data-test="unit-price">$12.00</span>
+            </div>
+          </body></html>
+          EOF
+          cat <<'EOF' > tests/ci_site/login.html
+          <html><body>
+            <form id="login-form">
+              <input id="email" data-test="email" />
+              <input id="password" data-test="password" />
+              <button id="submit" data-test="login-submit" type="submit">Login</button>
+            </form>
+            <script>
+              document.getElementById("login-form").addEventListener("submit", function(e) {
+                e.preventDefault();
+                history.pushState({}, "", "/account");
+                document.body.innerHTML = "<h1 data-test='page-title'>My account</h1>";
+              });
+            </script>
+          </body></html>
+          EOF
+          cat <<'EOF' > /tmp/serve_fixtures.py
+          import http.server
+          from pathlib import Path
+
+          ROOT = Path("tests/ci_site").resolve()
+
+          class FixtureHandler(http.server.SimpleHTTPRequestHandler):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, directory=str(ROOT), **kwargs)
+
+              def do_GET(self):
+                  clean = self.path.split("?", 1)[0]
+                  if clean in ("/", ""):
+                      self.path = "/index.html"
+                  elif clean.startswith("/auth/login"):
+                      self.path = "/login.html"
+                  elif clean.startswith("/products/"):
+                      self.path = "/index.html"
+                  return super().do_GET()
+
+          http.server.ThreadingHTTPServer(("127.0.0.1", 8080), FixtureHandler).serve_forever()
+          EOF
+          python3 /tmp/serve_fixtures.py >/tmp/http.log 2>&1 &
           echo $! > /tmp/http.pid
 
       - name: Run smoke tests on ${{ matrix.browser }}
