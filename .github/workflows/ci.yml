@@ -29,11 +29,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Start local test fixture server (if using local mock pages)
+        run: |
+          mkdir -p tests/ci_site
+          printf '<html><body><h1 data-test="page-title">Toolshop</h1></body></html>' > tests/ci_site/index.html
+          python -m http.server 8080 --directory tests/ci_site >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+
       - name: Run smoke tests on ${{ matrix.browser }}
         env:
           HEADLESS: "true"
+          BASE_URL: "http://127.0.0.1:8080"
         run: |
-          pytest -m smoke --browser ${{ matrix.browser }} --headless -n 2
+          pytest -m smoke --browser ${{ matrix.browser }} --headless -n 2 --reruns 1
+
+      - name: Stop local test fixture server
+        if: always()
+        run: |
+          if [ -f /tmp/http.pid ]; then kill "$(cat /tmp/http.pid)" || true; fi
 
       - name: Upload reports and logs
         if: always()

@@ -17,9 +17,7 @@ class ProductDetailPage(BasePage):
         return self.get_text(self.PRODUCT_PRICE).strip()
 
     def set_quantity(self, quantity: int) -> None:
-        element = self.wait_for_visible(self.QUANTITY_INPUT)
-        element.clear()
-        element.send_keys(str(quantity))
+        self.type(self.QUANTITY_INPUT, str(quantity))
 
     def add_to_cart(self) -> None:
         self.click(self.ADD_TO_CART_BUTTON)

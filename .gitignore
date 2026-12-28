@@ -5,3 +5,4 @@ logs/
 reports/
 *.pyc
 .env
+chromedriver.exe

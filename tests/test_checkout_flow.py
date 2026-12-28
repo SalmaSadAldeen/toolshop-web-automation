@@ -32,8 +32,8 @@ def test_add_product_to_cart_with_quantity(inventory_page, quantity):
 
     detail_page = ProductDetailPage(driver)
     detail_page.set_quantity(quantity)
-    detail_page.add_to_cart()
 
+    detail_page.add_to_cart()
     assert inventory_page.get_cart_count() == str(quantity)
 
 
